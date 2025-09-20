@@ -1,7 +1,23 @@
+// export enum Path {
+//   Home = '/home',
+//   HomeDashboard = '/home/dashboard',
+//   Thread = '/home/[id]',
+//   Modeling = '/modeling',
+//   Onboarding = '/setup',
+//   OnboardingConnection = '/setup/connection',
+//   OnboardingModels = '/setup/models',
+//   OnboardingRelationships = '/setup/relationships',
+//   Knowledge = '/knowledge',
+//   KnowledgeQuestionSQLPairs = '/knowledge/question-sql-pairs',
+//   KnowledgeInstructions = '/knowledge/instructions',
+//   APIManagement = '/api-management',
+//   APIManagementHistory = '/api-management/history',
+// }
+
 export enum Path {
-  Home = '/home',
-  HomeDashboard = '/home/dashboard',
-  Thread = '/home/[id]',
+  Home = '/customHome',
+  HomeDashboard = '/customHome/dashboard',
+  Thread = '/customHome/[id]',
   Modeling = '/modeling',
   Onboarding = '/setup',
   OnboardingConnection = '/setup/connection',
