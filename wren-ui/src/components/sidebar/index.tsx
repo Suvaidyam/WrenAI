@@ -42,6 +42,7 @@ const StyledButton = styled(Button)`
 
 type Props = (ModelingSidebarProps | HomeSidebarProps) & {
   onOpenSettings?: () => void;
+  showFooter?: boolean;
 };
 
 const DynamicSidebar = (
@@ -75,8 +76,10 @@ const DynamicSidebar = (
 };
 
 export default function Sidebar(props: Props) {
-  const { onOpenSettings } = props;
+  const { onOpenSettings, showFooter } = props;
   const router = useRouter();
+  const isCustomHome = router.pathname.startsWith(Path.Home);
+  const renderFooter = showFooter ?? !isCustomHome;
 
   const onSettingsClick = (event) => {
     onOpenSettings && onOpenSettings();
@@ -86,36 +89,40 @@ export default function Sidebar(props: Props) {
   return (
     <Layout className="d-flex flex-column">
       <DynamicSidebar {...props} pathname={router.pathname} />
-      <LearningSection />
+      {renderFooter && <LearningSection />}
       <div className="border-t border-gray-4 pt-2">
-        <StyledButton type="text" block onClick={onSettingsClick}>
-          <SettingOutlined className="text-md" />
-          Settings
-        </StyledButton>
-        <StyledButton type="text" block>
-          <Link
-            className="d-flex align-center"
-            href="https://discord.com/invite/5DvshJqG8Z"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-ph-capture="true"
-            data-ph-capture-attribute-name="cta_go_to_discord"
-          >
-            <DiscordIcon className="mr-2" style={{ width: 16 }} /> Discord
-          </Link>
-        </StyledButton>
-        <StyledButton type="text" block>
-          <Link
-            className="d-flex align-center"
-            href="https://github.com/Canner/WrenAI"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-ph-capture="true"
-            data-ph-capture-attribute-name="cta_go_to_github"
-          >
-            <GithubIcon className="mr-2" style={{ width: 16 }} /> GitHub
-          </Link>
-        </StyledButton>
+        {renderFooter && (
+          <>
+            <StyledButton type="text" block onClick={onSettingsClick}>
+              <SettingOutlined className="text-md" />
+              Settings
+            </StyledButton>
+            <StyledButton type="text" block>
+              <Link
+                className="d-flex align-center"
+                href="https://discord.com/invite/5DvshJqG8Z"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-ph-capture="true"
+                data-ph-capture-attribute-name="cta_go_to_discord"
+              >
+                <DiscordIcon className="mr-2" style={{ width: 16 }} /> Discord
+              </Link>
+            </StyledButton>
+            <StyledButton type="text" block>
+              <Link
+                className="d-flex align-center"
+                href="https://github.com/Canner/WrenAI"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-ph-capture="true"
+                data-ph-capture-attribute-name="cta_go_to_github"
+              >
+                <GithubIcon className="mr-2" style={{ width: 16 }} /> GitHub
+              </Link>
+            </StyledButton>
+          </>
+        )}
       </div>
     </Layout>
   );

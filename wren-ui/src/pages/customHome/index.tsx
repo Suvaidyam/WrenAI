@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import { Button, Typography } from 'antd';
 import { Logo } from '@/components/Logo';
 import { Path } from '@/utils/enum';
-import SiderLayout from '@/components/layouts/SiderLayout';
+import CustomHomeLayout from '@/components/layouts/CustomHomeLayout';
 import Prompt from '@/components/pages/home/prompt';
 import DemoPrompt from '@/components/pages/home/prompt/DemoPrompt';
 import useHomeSidebar from '@/hooks/useHomeSidebar';
@@ -12,6 +12,7 @@ import useUserId from '../../hooks/useUserId';
 import useAskPrompt from '@/hooks/useAskPrompt';
 import useRecommendedQuestionsInstruction from '@/hooks/useRecommendedQuestionsInstruction';
 import RecommendedQuestionsPrompt from '@/components/pages/home/prompt/RecommendedQuestionsPrompt';
+import { useUser } from '@/hooks/userContext';
 import {
   useSuggestedQuestionsQuery,
   useCreateThreadMutation,
@@ -101,6 +102,7 @@ export default function Home() {
   const { userId, isUserIdReady } = useUserId();
   const homeSidebar = useHomeSidebar(userId);
   const askPrompt = useAskPrompt();
+  const { refetchThreads } = useUser();
 
   const { data: suggestedQuestionsData } = useSuggestedQuestionsQuery({
     fetchPolicy: 'cache-and-network',
@@ -154,9 +156,16 @@ export default function Home() {
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
           },
-          body: `thread_id=${encodeURIComponent(threadId)}&user_id=${encodeURIComponent(userId)}`,
+          body: `thread_id=${encodeURIComponent(threadId)}&user_id=${encodeURIComponent(userId)}&title=${encodeURIComponent(payload.question || '')}`,
         },
       );
+
+      // Immediately refresh user threads so sidebar reflects the new thread
+      try {
+        refetchThreads && refetchThreads();
+      } catch (e) {
+        console.warn('refetchThreads failed', e);
+      }
 
       await preloadThread({ variables: { threadId } });
       router.push(Path.Home + `/${threadId}`);
@@ -166,7 +175,7 @@ export default function Home() {
   };
 
   return (
-    <SiderLayout loading={false} sidebar={homeSidebar}>
+    <CustomHomeLayout loading={false} sidebar={homeSidebar}>
       {isSampleDataset && (
         <SampleQuestionsInstruction
           sampleQuestions={sampleQuestions}
@@ -185,6 +194,6 @@ export default function Home() {
         {...askPrompt}
         onCreateResponse={onCreateResponse}
       />
-    </SiderLayout>
+    </CustomHomeLayout>
   );
 }
