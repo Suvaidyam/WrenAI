@@ -4,7 +4,8 @@ import SimpleLayout from '@/components/layouts/SimpleLayout';
 import Sidebar from '@/components/sidebar';
 import Settings from '@/components/settings';
 import useModalAction from '@/hooks/useModalAction';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
 
 const { Sider } = Layout;
 
@@ -33,6 +34,21 @@ export default function SiderLayout(props: Props) {
   const settings = useModalAction();
   const collapsed = true;
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const router = useRouter();
+
+  useEffect(() => {
+    const handleRouteChange = () => setDrawerOpen(false);
+
+    router.events.on('routeChangeStart', handleRouteChange);
+    router.events.on('routeChangeError', handleRouteChange);
+    router.events.on('routeChangeComplete', handleRouteChange);
+
+    return () => {
+      router.events.off('routeChangeStart', handleRouteChange);
+      router.events.off('routeChangeError', handleRouteChange);
+      router.events.off('routeChangeComplete', handleRouteChange);
+    };
+  }, [router.events]);
 
   return (
     <SimpleLayout loading={loading}>
